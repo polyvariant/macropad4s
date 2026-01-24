@@ -5,6 +5,9 @@ This file contains guidelines for agents operating in this repository.
 ## Project Structure
 
 This is a Scala CLI project with a flat structure, not an SBT project. Most of the code is kept in the main directory, with no complex directory hierarchy. You must NOT use `sbt` and `sbtn` in this project.
+Ignore files that are excluded by git (via .gitignore)
+
+This project is using Scala Native. When compiling, reading errors and looking up usages make sure to learn about Native platform.
 
 ## Build, Lint, and Test Commands
 
