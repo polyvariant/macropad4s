@@ -15,21 +15,28 @@ object InputReader {
 
   val EventSize = InputEvent.EventSize
 
-  def openDevice(path: Path): Resource[IO, (FileDescriptor, Stream[IO, InputEvent])] =
+  def openDevice(
+      path: Path
+  ): Resource[IO, (FileDescriptor, Stream[IO, InputEvent])] =
     for {
       fis <- Resource.fromAutoCloseable(IO(new FileInputStream(path.toFile)))
       fd = fis.getFD
     } yield {
       val raw: Stream[IO, Byte] =
-        readInputStream(IO.pure(fis), chunkSize = EventSize, closeAfterUse = false)
+        readInputStream(
+          IO.pure(fis),
+          chunkSize = EventSize,
+          closeAfterUse = false
+        )
 
       val events: Stream[IO, InputEvent] =
         raw.chunkN(EventSize, allowFewer = false).map { chunk =>
-          val buf = ByteBuffer.wrap(chunk.toArray).order(ByteOrder.LITTLE_ENDIAN)
-          val sec   = buf.getLong()
-          val usec  = buf.getLong()
-          val tpe   = buf.getShort() & 0xffff
-          val code  = buf.getShort() & 0xffff
+          val buf =
+            ByteBuffer.wrap(chunk.toArray).order(ByteOrder.LITTLE_ENDIAN)
+          val sec = buf.getLong()
+          val usec = buf.getLong()
+          val tpe = buf.getShort() & 0xffff
+          val code = buf.getShort() & 0xffff
           val value = buf.getInt()
           InputEvent(sec, usec, tpe, code, value)
         }

@@ -1,43 +1,54 @@
 //> using platform native
+//> using nativeVersion 0.5.8
+//> using scala 3.3.7
 //> using dep co.fs2::fs2-io::3.13.0-M7
-//> using dep com.lihaoyi::os-lib::0.11.4
+//> using dep com.lihaoyi::os-lib::0.11.6
 
 package org.polyvariant.macropad4s
 
-import cats.effect.ExitCode
-import cats.effect.IO
-import cats.effect.IOApp
+import cats.effect.{IO, IOApp, ExitCode}
 import InputEventCodes.*
+import os._
 
 object App extends IOApp {
 
   def run(args: List[String]): IO[ExitCode] = {
-    // Find with VENDOR="514c"; PRODUCT="8851"; for ev in /dev/input/event*; do udevadm info -q property -n "$ev" | grep -q "ID_VENDOR_ID=${VENDOR}" && udevadm info -q property -n "$ev" | grep -q "ID_MODEL_ID=${PRODUCT}" && echo "$ev"; done
-    val defaultPath = "/dev/input/event11"
-    val path = args.headOption.getOrElse(defaultPath)
+    // Delegate argument parsing to ArgParser
+    import org.polyvariant.macropad4s.ArgParser
 
-    IO.println(s"Running keyboard grabber! $args") *>
-      Macropad
-        .make(path)
-        .grabKeyboardEventsStream
-        .use { stream =>
-          stream
-            .evalTap(event => IO.println(s"Found event: $event"))
-            .evalTap(handleEvent)
-            .compile
-            .drain
-        }
-        .as(ExitCode.Success)
-
+    ArgParser.parse(args).flatMap {
+      case Left(usageMsg) =>
+        IO.println(usageMsg) *> IO.pure(ExitCode.Success)
+      case Right(devicePath) =>
+        for {
+          _ <- IO.println(s"Running keyboard grabber! $args")
+          _ <- Macropad.make(devicePath).grabKeyboardEventsStream.use {
+            stream =>
+              stream
+                .evalTap(event => IO.println(s"Found event: $event"))
+                .evalTap(handleEvent)
+                .compile
+                .drain
+          }
+        } yield ExitCode.Success
+    }
   }
 
   private def handleEvent(ev: InputEvent): IO[Unit] = {
     if (ev.isKeyPress && ev.code == KEY_1) {
       IO.println(s"Got $ev turning vol down") *>
         volumeDown
+    } else if (ev.isKeyPress && ev.code == KEY_2) {
+      IO.println("Got $ev - KEY 2 - IGNORING")
     } else if (ev.isKeyPress && ev.code == KEY_3) {
       IO.println(s"Got $ev turning vol up") *>
         volumeUp
+    } else if (ev.isKeyPress && ev.code == KEY_A) {
+      IO.println("Got $ev - KEY A - IGNORING")
+    } else if (ev.isKeyPress && ev.code == KEY_B) {
+      IO.println("Got $ev - KEY B - IGNORING")
+    } else if (ev.isKeyPress && ev.code == KEY_C) {
+      IO.println("Got $ev - KEY C - IGNORING")
     } else IO.unit
   }
 
@@ -49,5 +60,4 @@ object App extends IOApp {
 
   private def runCommand(cmd: os.Shellable): IO[Unit] =
     IO.delay(os.call(cmd)).void
-
 }

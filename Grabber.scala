@@ -25,15 +25,14 @@ object Grabber {
   private val EVIOCGRAB: CLongInt = 0x40044590
 
   def grab(fileDescriptor: FileDescriptor): IO[Int] = IO.delay {
-    val grabValue = stackalloc[Byte]()  // Allocate space for a CByte
-    !grabValue = 1.toByte  // Set the value of the allocated memory to 1
+    val grabValue = stackalloc[Byte]() // Allocate space for a CByte
+    !grabValue = 1.toByte // Set the value of the allocated memory to 1
     posix.sys.ioctl.ioctl(fileDescriptor.value.get, EVIOCGRAB, grabValue)
   }
 
-
   def release(fileDescriptor: FileDescriptor): IO[Int] = IO.delay {
-    val grabValue = stackalloc[Byte]()  // Allocate space for a CByte
-    !grabValue = 0.toByte  // Set the value of the allocated memory to 0
+    val grabValue = stackalloc[Byte]() // Allocate space for a CByte
+    !grabValue = 0.toByte // Set the value of the allocated memory to 0
     posix.sys.ioctl.ioctl(fileDescriptor.value.get, EVIOCGRAB, grabValue)
   }
 
@@ -43,9 +42,10 @@ object Grabber {
 
     def value: Option[Int] = extractFileDescriptor(fd.toString())
 
-    private def extractFileDescriptor(input: String): Option[Int] = 
+    private def extractFileDescriptor(input: String): Option[Int] =
       input.split("FileDescriptor\\(").toList match {
-        case _ :: tail :: Nil => tail.split(", readOnly").headOption.map(_.toInt)
+        case _ :: tail :: Nil =>
+          tail.split(", readOnly").headOption.map(_.toInt)
         case _ => None
       }
 

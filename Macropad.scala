@@ -11,10 +11,10 @@ trait Macropad {
 
 object Macropad {
 
-  def make(path: String): Macropad = 
+  def make(path: String): Macropad =
     new Macropad {
       def grabKeyboardEventsStream: Resource[IO, Stream[IO, InputEvent]] = {
-        InputReader.openDevice(Paths.get(path)).flatMap { (fd, stream) => 
+        InputReader.openDevice(Paths.get(path)).flatMap { (fd, stream) =>
           Resource
             .make(Grabber.grab(fd).as(stream))(_ => Grabber.release(fd).void)
         }
