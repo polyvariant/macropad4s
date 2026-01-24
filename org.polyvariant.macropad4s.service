@@ -1,0 +1,17 @@
+[Unit]
+Description=Macropad4s Service
+Documentation=https://github.com/polyvariant/macropad4s
+After=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+ExecStart=/opt/macropad4s/org.polyvariant.macropad4s.App 514c 8851
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

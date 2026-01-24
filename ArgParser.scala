@@ -16,12 +16,18 @@ object ArgParser {
 
   private def findDevicePath(vendor: String, product: String): IO[String] = {
     val dir = os.Path("/dev/input", os.pwd)
-    val events = os.list(dir).filter(p => p.toString.contains("event")).toList
-    val device = events
-      .parTraverse(readDeviceProperties(_))
-      .map(_.find(deviceMatchesIds(vendor, product)(_)))
+    val eventsFiles =
+      os.list(dir).filter(p => p.toString.contains("event")).toList
+
+    val device = eventsFiles
+      .traverse { path =>
+        readDeviceProperties(path).tupleLeft(path)
+      }
+      .map(_.find((_, content) => deviceMatchesIds(vendor, product)(content)))
     device.flatMap {
-      case Some(found) => IO.pure(found)
+      case Some((path, _)) =>
+        println(s"Device found $path")
+        IO.pure(path.toString)
       case None =>
         IO.raiseError(
           new RuntimeException(
@@ -32,7 +38,7 @@ object ArgParser {
   }
 
   private def readDeviceProperties(ev: os.Path): IO[String] =
-    IO.delay(
+    IO.blocking(
       os.proc("udevadm", "info", "-q", "property", "-n", ev).call().toString
     )
 
@@ -48,6 +54,7 @@ object ArgParser {
     case "-h" :: _ | "--help" :: _ => IO.pure(Left(usage))
     case path :: Nil if path.startsWith("/dev/input") => IO.pure(Right(path))
     case vendor :: product :: Nil =>
+      println(s"looking up $vendor $product")
       findDevicePath(vendor, product).map(Right(_))
     case _ =>
       IO.raiseError(
