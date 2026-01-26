@@ -56,12 +56,22 @@ object App extends IOApp {
       logger.info(s"Got $ev turning vol up") *>
         volumeUp
     } else if (ev.isKeyPress && ev.code == KEY_A) {
-      logger.info("Got $ev - KEY A - Toggling light")
-      homeAssistantClient.toggleLight()
+      logger.info("Got $ev - KEY A - Toggling light") *>
+        homeAssistantClient.toggleLight("light.led_regal_m_swiatlo")
     } else if (ev.isKeyPress && ev.code == KEY_B) {
-      logger.info("Got $ev - KEY B - IGNORING")
+      logger.info("Got $ev - KEY B - Setting light color") *>
+        homeAssistantClient.setLightColor(
+          "light.led_regal_m_swiatlo",
+          "#ffbe87",
+          0.8
+        )
     } else if (ev.isKeyPress && ev.code == KEY_C) {
-      logger.info("Got $ev - KEY C - IGNORING")
+      logger.info("Got $ev - KEY C - Setting light color") *>
+        homeAssistantClient.setLightColor(
+          "light.led_regal_m_swiatlo",
+          "#7facff",
+          1.0
+        )
     } else IO.unit
   }
 
