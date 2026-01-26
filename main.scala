@@ -22,15 +22,16 @@ object App extends IOApp {
     import org.polyvariant.macropad4s.ArgParser
 
     // Create scribe-based logger instance
-    val logger = Logger.make()
+    val logger = ScribeLogger
 
     ArgParser.parse(args).flatMap {
       case Left(usageMsg) =>
         logger.info(usageMsg) *> IO.pure(ExitCode.Success)
       case Right(devicePath) =>
         for {
-          _ <- logger.info(s"Running keyboard grabber! $args")
-          homeAssistantClient = new HomeAssistantClient()
+          _ <- logger
+            .info(s"Running keyboard grabber! Args: $args Device: $devicePath")
+          homeAssistantClient = new HomeAssistantClient(logger)
           _ <- Macropad.make(devicePath).grabKeyboardEventsStream.use {
             stream =>
               stream

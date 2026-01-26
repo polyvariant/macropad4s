@@ -6,7 +6,7 @@ import sttp.client4.curl.CurlBackend
 import sttp.model.*
 import scala.util.{Try, Success, Failure}
 
-class HomeAssistantClient {
+class HomeAssistantClient(logger: Logger) {
   private val backend = CurlBackend()
   private val baseUrl = "http://192.168.50.149:8123/api"
   private val authToken = sys.env.getOrElse("HA_TOKEN", "------------------")
@@ -27,7 +27,7 @@ class HomeAssistantClient {
 
     for {
       response <- request.map(_.body)
-      _ <- IO.println(s"Toggle request sent successfully: $response")
+      _ <- logger.debug(s"Toggle request sent successfully: $response")
     } yield ()
   }
 
@@ -59,7 +59,7 @@ class HomeAssistantClient {
 
       for {
         response <- request.map(_.body)
-        _ <- IO.println(
+        _ <- logger.debug(
           s"Change light intensity request sent successfully: $response"
         )
       } yield ()
@@ -108,7 +108,9 @@ class HomeAssistantClient {
 
       for {
         response <- request.map(_.body)
-        _ <- IO.println(s"Set light color request sent successfully: $response")
+        _ <- logger.debug(
+          s"Set light color request sent successfully: $response"
+        )
       } yield ()
     }
   }

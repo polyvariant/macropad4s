@@ -9,13 +9,9 @@ trait Logger {
   def error(message: String): IO[Unit]
 }
 
-object Logger {
-  def make(): Logger = new ScribeLoggerImpl()
-}
-
-class ScribeLoggerImpl extends Logger {
-  def info(message: String): IO[Unit] = IO.delay(info(message))
-  def warn(message: String): IO[Unit] = IO.delay(warn(message))
-  def debug(message: String): IO[Unit] = IO.delay(debug(message))
-  def error(message: String): IO[Unit] = IO.delay(error(message))
+object ScribeLogger extends Logger {
+  inline def info(message: String): IO[Unit] = IO.delay(scribe.info(message))
+  inline def warn(message: String): IO[Unit] = IO.delay(scribe.warn(message))
+  inline def debug(message: String): IO[Unit] = IO.delay(scribe.debug(message))
+  inline def error(message: String): IO[Unit] = IO.delay(scribe.error(message))
 }
