@@ -44,7 +44,6 @@ lazy val app = project
   .dependsOn(core, framework)
   .enablePlugins(ScalaNativePlugin)
   .settings(
-    name := "app",
-    scalaVersion := "3.8.1"
-  )
+    name := "app"
+)
 

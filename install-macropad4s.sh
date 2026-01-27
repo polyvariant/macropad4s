@@ -15,7 +15,7 @@ NC='\033[0m' # No Color
 SERVICE_NAME="org.polyvariant.macropad4s.service"
 SERVICE_FILE="/etc/systemd/system/macropad4s.service"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BINARY_PATH="$SCRIPT_DIR/org.polyvariant.macropad4s.App"
+BINARY_PATH="$SCRIPT_DIR/modules/app/target/scala-3.3.7/app"
 
 # Function to print colored output
 print_status() {
