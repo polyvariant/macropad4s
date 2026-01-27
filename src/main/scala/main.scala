@@ -19,31 +19,34 @@ import fs2.Stream
 
 object App extends MacropadApp {
 
+  private val lightEntity = "light.led_regal_m_swiatlo"
+
   def handleEvent(
     homeAssistantClient: HomeAssistantClient,
     logger: Logger
   )(state: KeyboardState, ev: InputEvent): IO[Unit] = {
+    println(state.unreleased)
     ev.code match {
       case KEY_1 if ev.isKeyRelease =>
         logger.info(s"Got $ev turning vol down") *> volumeDown
       case KEY_2 =>
-        logger.info("Got $ev - KEY 2 - IGNORING")
+        logger.info(s"Got $ev - KEY 2 - IGNORING")
       case KEY_3 if ev.isKeyRelease =>
         logger.info(s"Got $ev turning vol up") *> volumeUp
       case KEY_A if ev.isKeyRelease =>
-        logger.info("Got $ev - KEY A - Toggling light") *>
-          homeAssistantClient.toggleLight("light.led_regal_m_swiatlo")
+        logger.info(s"Got $ev - KEY A - Toggling light") *>
+          homeAssistantClient.toggleLight(lightEntity)
       case KEY_B if ev.isKeyRelease =>
-        logger.info("Got $ev - KEY B - Setting light color") *>
+        logger.info(s"Got $ev - KEY B - Setting light color") *>
           homeAssistantClient.setLightColor(
-            "light.led_regal_m_swiatlo",
+            lightEntity,
             "#ffffee",
             0.8
           )
       case KEY_C if ev.isKeyRelease =>
-        logger.info("Got $ev - KEY C - Setting light color") *>
+        logger.info(s"Got $ev - KEY C - Setting light color") *>
           homeAssistantClient.setLightColor(
-            "light.led_regal_m_swiatlo",
+            lightEntity,
             "#7facff",
             1.0
           )

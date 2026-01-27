@@ -42,7 +42,8 @@ trait MacropadApp extends IOApp {
       _ <- Macropad.make(devicePath).grabKeyboardEventsStream.use { stream =>
         processWithState(stream)
           .evalTap { case (state, event) =>
-            logger.debug(s"Found event: $event, current state: $state")
+            logger.info(s"Found event: $event, current state: $state")
+            // logger.debug(s"Found event: $event, current state: $state")
           }
           .evalMap(handleEvent(homeAssistantClient, logger))
           .compile

@@ -12,15 +12,12 @@ object KeyboardState {
   }
   
   def update(state: KeyboardState, event: InputEvent): KeyboardState = {
-    if (event.isKeyPress) {
-      // Add key to unreleased set
+    if (event.isKeyRelease) {
+      println(s"Removing $event to state")
+      KeyboardState(state.unreleased - event.code)
+    } else if (event.isKeyPress) {
+      println(s"Adding $event to state")
       KeyboardState(state.unreleased + event.code)
-    } else if (event.isKeyRelease) {
-      // Remove key from unreleased set and return current state with event
-      val newState = KeyboardState(state.unreleased - event.code)
-      newState
-    } else {
-      state
-    }
+    } else state
   }
 }
