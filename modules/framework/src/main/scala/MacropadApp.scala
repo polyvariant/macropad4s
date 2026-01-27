@@ -15,6 +15,8 @@ import org.polyvariant.macropad4s.ArgParser
  * users to implement their own event handling logic.
  */
 trait MacropadApp extends IOApp {
+
+  val logger: Logger = ScribeLogger
   
   /**
    * Main entry point for the application.
@@ -22,8 +24,6 @@ trait MacropadApp extends IOApp {
    * device setup, and event processing.
    */
   def run(args: List[String]): IO[ExitCode] = {
-    val logger = ScribeLogger
-
     ArgParser.parse(args).flatMap {
       case Left(usageMsg) =>
         logger.info(usageMsg) *> IO.pure(ExitCode.Success)
@@ -38,14 +38,12 @@ trait MacropadApp extends IOApp {
   private def runApplication(devicePath: String, logger: Logger): IO[ExitCode] = {
     for {
       _ <- logger.info(s"Running keyboard grabber! Device: $devicePath")
-      homeAssistantClient = new HomeAssistantClient(logger)
       _ <- Macropad.make(devicePath).grabKeyboardEventsStream.use { stream =>
         processWithState(stream)
           .evalTap { case (state, event) =>
             logger.info(s"Found event: $event, current state: $state")
-            // logger.debug(s"Found event: $event, current state: $state")
           }
-          .evalMap(handleEvent(homeAssistantClient, logger))
+          .evalMap(handleEvent)
           .compile
           .drain
       }
@@ -66,9 +64,6 @@ trait MacropadApp extends IOApp {
    * Abstract method that users must implement to handle events.
    * This is the main extension point for custom macropad functionality.
    */
-  def handleEvent(
-    homeAssistantClient: HomeAssistantClient,
-    logger: Logger
-  )(state: KeyboardState, ev: InputEvent): IO[Unit]
+  def handleEvent(state: KeyboardState, ev: InputEvent): IO[Unit]
 
 }

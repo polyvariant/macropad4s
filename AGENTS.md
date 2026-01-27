@@ -4,7 +4,7 @@ This file contains guidelines for agents operating in this repository.
 
 ## Project Structure
 
-This is a Scala CLI project with a flat structure, not an SBT project. Most of the code is kept in the main directory, with no complex directory hierarchy. You must NOT use `sbt` and `sbtn` in this project.
+This is an SBT project with a standard SBT directory structure. Most of the code is kept in the main directory, with no complex directory hierarchy. You must use `sbtn` for faster interaction instead of `sbt`.
 Ignore files that are excluded by git (via .gitignore)
 
 This project is using Scala Native. When compiling, reading errors and looking up usages make sure to learn about Native platform.
@@ -14,40 +14,40 @@ This project is using Scala Native. When compiling, reading errors and looking u
 ### Building the project
 ```bash
 # Compile the project (Scala Native)
-scala compile .
+sbtn compile
 
 # Create a native executable
-scala --power package .
+sbtn package
 
 # Clean build artifacts
-scala clean .
+sbtn clean
 ```
 
 ### Running tests (if applicable)
 ```bash
 # Run all tests (if test framework is configured)
-scala test .
+sbtn test
 
 # Run a single test (if using a test framework like ScalaTest)
-scala testOnly <test-class-name>
+sbtn testOnly <test-class-name>
 ```
 
 ### Linting and formatting
 ```bash
 # Format code with scalafmt
-scala scalafmt
+sbtn scalafmt
 
 # Check format without modifying files
-scala scalafmtCheck
+sbtn scalafmtCheck
 
 # Lint with scalac (compile-time checking)
-scala compile
+sbtn compile
 ```
 
 ### Running the application
 ```bash
 # Run the main application (requires proper setup of all source files)
-scala run main.scala
+sbtn run
 
 # Or execute the pre-built native executable (already built)
 ./org.polyvariant.macropad4s.App
@@ -114,7 +114,6 @@ scala run main.scala
 
 ### Additional Rules
 - The project uses Scala 3 with Scala Native
-- Dependencies are managed using Scala CLI (indicated by `//> using` directives in source files)
 - Code should compile and run without warnings
 - Prefer functional approaches over imperative ones when possible
 
